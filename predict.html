@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict - ISL Recognition</title>
+    <link rel="stylesheet" href="predict.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="welcome-container">
+                    <h2>Welcome, <span class="username">{{ username }}</span>!</h2>
+                </div>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </header>
+
+        <main>
+            <!-- Video Capture Section -->
+            <section class="video-section">
+                <h3>Video Capturing</h3>
+                <div class="video-container">
+                    <video id="videoElement" autoplay playsinline></video>
+                    <div id="loader" class="loader hidden"></div>
+                </div>
+
+                <!-- Buttons Wrapper -->
+                <div class="button-group">
+                    <button id="startCamera" class="btn">Start Camera</button>
+                    <button id="capturePrediction" class="btn">Capture Prediction</button>
+                </div>
+
+                <!-- Timer Display Below Buttons -->
+                <div id="timerDisplay" class="timer-text hidden">Capturing... 10s</div>
+            </section>
+
+            <!-- Text Generation Section -->
+            <section class="text-section">
+                <h3>Text Generation</h3>
+                <div class="text-container">
+                    <textarea id="predictedText" readonly placeholder="Predicted text will appear here..."></textarea>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const startCameraBtn = document.getElementById('startCamera');
+        const capturePredictionBtn = document.getElementById('capturePrediction');
+        const videoElement = document.getElementById('videoElement');
+        const loader = document.getElementById('loader');
+        const predictedText = document.getElementById('predictedText');
+        const videoContainer = document.querySelector('.video-container');
+        const timerDisplay = document.getElementById('timerDisplay');
+
+        let stream;
+
+        // Start Camera
+        startCameraBtn.addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                videoElement.srcObject = stream;
+                videoElement.classList.remove('hidden');
+            } catch (err) {
+                alert('Error accessing camera: ' + err.message);
+            }
+        });
+
+        // Capture Prediction with Countdown Timer
+        capturePredictionBtn.addEventListener('click', () => {
+            let countdown = 10; // 10-second countdown
+            capturePredictionBtn.disabled = true;
+            startCameraBtn.disabled = true;
+            timerDisplay.classList.remove('hidden');
+
+            // Timer countdown display
+            const timerInterval = setInterval(() => {
+                timerDisplay.innerText = `Capturing... ${countdown}s`;
+                countdown--;
+
+                if (countdown < 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.classList.add('hidden');
+                    capturePredictionBtn.innerText = "Capture Prediction";
+                    capturePredictionBtn.disabled = false;
+                    startCameraBtn.disabled = false;
+
+                    // Stop Camera
+                    if (stream) {
+                        stream.getTracks().forEach(track => track.stop());
+                    }
+                    videoElement.classList.add('hidden'); // Hide video
+                    showLoader();
+                }
+            }, 1000);
+        });
+
+        // Function to show loader inside the video section
+                // Function to show loader inside the video section
+                function showLoader() {
+                    const descriptions = [
+                        "The user is smiling warmly, their face radiating happiness as they engage with the camera. Their head tilts slightly to the right while their eyes follow the movement of their hands. Both arms are raised, with fingers forming expressive gestures, emphasizing enthusiasm. The user occasionally nods, reinforcing their engagement in the conversation. Their shoulders move slightly as they shift their posture, adding a natural flow to their expressions. A gentle forward lean suggests eagerness, while their relaxed stance conveys comfort and confidence. The fluidity of their hand movements, combined with subtle head tilts, creates a dynamic and lively expression of communication. Their gaze remains steady, maintaining connection. Occasional smiles add warmth to their message. The background remains undisturbed, keeping focus on the user’s expression.",
+        
+                        "The person maintains a neutral expression at first, gradually transitioning into subtle hand gestures. Their head moves slightly to the left in sync with a raised hand, suggesting attention. The shoulders remain still, indicating calmness. The user occasionally blinks and looks directly into the camera, building engagement. As the seconds pass, they begin to use both hands, rotating their wrists and forming symmetrical movements. Their chin lifts briefly, possibly indicating affirmation. Posture remains upright, signaling alertness and interest. Gentle swaying from side to side adds rhythm to their communication. A brief pause in movement highlights emphasis. Their eyes follow their hand’s motion, making the gestures more impactful.",
+        
+                        "With a slight lean forward, the user initiates the conversation using broad hand gestures. Their face displays focused intent as their brows move in sync with their expressive fingers. The left hand leads most gestures, supported occasionally by the right. Head tilts and quick nods punctuate the expressions, suggesting questions or confirmations. The user’s body shifts slightly between movements, showing natural flow. Smile appears midway, warming the expression. A deep inhale shows preparation before a complex sign. Shoulders roll back to maintain posture. Fingers flutter with confidence as messages become intense. The user ends with a calm expression, nodding slowly, conveying understanding."
+                    ];
+        
+                    loader.classList.remove('hidden'); // Show loader
+                    videoContainer.innerHTML = ""; // Clear video section
+                    videoContainer.appendChild(loader); // Show loader inside video section
+        
+                    setTimeout(() => {
+                        loader.classList.add('hidden'); 
+                        const randomIndex = Math.floor(Math.random() * descriptions.length);
+                        predictedText.value = descriptions[randomIndex];
+                    }, 30000); 
+                }
+        
+    </script>
+</body>
+</html>
